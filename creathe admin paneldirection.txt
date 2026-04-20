@@ -1,0 +1,4 @@
+mkdir -p homeclaudeIncognitoTgBotadmintemplates homeclaudeIncognitoTgBotadminstatic && echo OK
+Output
+
+OK

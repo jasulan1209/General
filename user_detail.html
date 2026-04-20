@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block title %}{{ user.nickname }}{% endblock %}
+{% block page_title %}👤 {{ user.nickname }}{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start">
+
+  <!-- Profile card -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">Профиль</span></div>
+      <div style="font-size:13px;line-height:2.2">
+        <div>🆔 ID: <code>{{ user.internal_id }}</code></div>
+        <div>🔢 TG: <code>{{ user.telegram_id }}</code></div>
+        <div>📛 Ник: {{ user.nickname }}</div>
+        <div>⚥ Пол: {{ user.gender or "—" }}</div>
+        <div>🎂 Возраст: {{ user.age or "—" }}</div>
+        <div>❤️ Интересы: {{ user.interests or "—" }}</div>
+        <div>💬 Чатов: {{ user.total_chats }}</div>
+        <div>📨 Сообщений: {{ user.total_messages }}</div>
+        <div>📅 Зарег.: {{ user.created_at.strftime('%d.%m.%Y %H:%M') }}</div>
+        <div>⚡ Статус:
+          {% if user.is_banned %}<span class="badge badge-red">ЗАБЛОКИРОВАН</span>
+          {% else %}<span class="badge badge-green">{{ user.status }}</span>{% endif %}
+        </div>
+        {% if user.is_banned and user.ban_reason %}
+        <div style="margin-top:6px;padding:8px;background:#7f1d1d;border-radius:6px;color:#fca5a5">
+          🚫 Причина: {{ user.ban_reason }}
+        </div>{% endif %}
+        {% if user.is_premium %}
+        <div>💎 Премиум: {{ user.premium_tier }} до {{ user.premium_until.strftime('%d.%m.%Y') if user.premium_until else '∞' }}</div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Действия</span></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+
+        {% if not user.is_banned %}
+        <details>
+          <summary class="btn btn-danger" style="list-style:none;cursor:pointer">🚫 Заблокировать</summary>
+          <form method="post" action="/admin/users/{{ user.id }}/ban" style="margin-top:10px">
+            <div class="form-group">
+              <label>Причина</label>
+              <input type="text" name="reason" placeholder="нарушение правил" required>
+            </div>
+            <button type="submit" class="btn btn-danger" style="width:100%">Подтвердить бан</button>
+          </form>
+        </details>
+        {% else %}
+        <form method="post" action="/admin/users/{{ user.id }}/unban">
+          <button type="submit" class="btn btn-success" style="width:100%">✅ Разблокировать</button>
+        </form>
+        {% endif %}
+
+        <details>
+          <summary class="btn btn-ghost" style="list-style:none;cursor:pointer">🔇 Замутить</summary>
+          <form method="post" action="/admin/users/{{ user.id }}/mute" style="margin-top:10px">
+            <div class="form-group">
+              <label>Минут</label>
+              <input type="number" name="minutes" value="60" min="1">
+            </div>
+            <div class="form-group">
+              <label>Причина</label>
+              <input type="text" name="reason" placeholder="спам">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%">Мут</button>
+          </form>
+        </details>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Right column -->
+  <div style="display:flex;flex-direction:column;gap:16px">
+
+    <!-- Punishments -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">История наказаний</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Тип</th><th>Причина</th><th>Дата</th><th>Активно</th></tr></thead>
+          <tbody>
+          {% for p in punishments %}
+          <tr>
+            <td>
+              {% if p.type == 'ban' %}<span class="badge badge-red">ban</span>
+              {% elif p.type == 'unban' %}<span class="badge badge-green">unban</span>
+              {% elif p.type == 'mute' %}<span class="badge badge-yellow">mute</span>
+              {% else %}<span class="badge badge-gray">{{ p.type }}</span>{% endif %}
+            </td>
+            <td>{{ p.reason or "—" }}</td>
+            <td style="font-size:12px;color:var(--muted)">{{ p.created_at.strftime('%d.%m.%y %H:%M') }}</td>
+            <td>{% if p.is_active %}✅{% else %}—{% endif %}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="color:var(--muted);text-align:center">Нет наказаний</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chats -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Последние чаты</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Начат</th><th>Закрыт</th><th>Пустой</th><th></th></tr></thead>
+          <tbody>
+          {% for c in chats %}
+          <tr>
+            <td>#{{ c.id }}</td>
+            <td style="font-size:12px">{{ c.started_at.strftime('%d.%m.%y %H:%M') }}</td>
+            <td style="font-size:12px;color:var(--muted)">{{ c.closed_at.strftime('%d.%m.%y %H:%M') if c.closed_at else '—' }}</td>
+            <td>{% if c.is_empty %}<span class="badge badge-gray">пустой</span>{% else %}—{% endif %}</td>
+            <td><a href="/admin/chats/{{ c.id }}" class="btn btn-ghost" style="padding:4px 10px;font-size:12px">Открыть</a></td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Billing -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">Платежи</span></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Сумма</th><th>Тариф</th><th>Статус</th><th>Дата</th></tr></thead>
+          <tbody>
+          {% for b in billing %}
+          <tr>
+            <td>{{ b.amount }} {{ b.currency }}</td>
+            <td>{{ b.premium_tier or "—" }}</td>
+            <td>
+              {% if b.status == 'completed' %}<span class="badge badge-green">ok</span>
+              {% elif b.status == 'failed' %}<span class="badge badge-red">fail</span>
+              {% else %}<span class="badge badge-yellow">{{ b.status }}</span>{% endif %}
+            </td>
+            <td style="font-size:12px;color:var(--muted)">{{ b.created_at.strftime('%d.%m.%y') }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="4" style="color:var(--muted);text-align:center">Нет платежей</td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

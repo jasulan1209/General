@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Чат #{{ chat.id }}{% endblock %}
+{% block page_title %}💬 Чат #{{ chat.id }}{% endblock %}
+
+{% block extra_head %}
+<style>
+.chat-wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.msg{display:flex;flex-direction:column;max-width:75%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.5}
+.msg.left{align-self:flex-start;background:var(--surface2);border-bottom-left-radius:2px}
+.msg.right{align-self:flex-end;background:#1e3a5f;border-bottom-right-radius:2px}
+.msg-meta{font-size:11px;color:var(--muted);margin-bottom:4px}
+.msg-time{font-size:11px;color:var(--muted);margin-top:4px;text-align:right}
+.media-player{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;margin-top:6px}
+.media-player audio,.media-player video{width:100%;border-radius:6px;margin-top:4px}
+.file-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:var(--surface2);border-radius:6px;font-size:13px}
+.info-bar{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;gap:30px;font-size:13px}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="info-bar">
+  <div>👤 User1: <a href="/admin/users/{{ user1.id }}">{{ user1.nickname if user1 else '—' }}</a></div>
+  <div>👤 User2: <a href="/admin/users/{{ user2.id }}">{{ user2.nickname if user2 else '—' }}</a></div>
+  <div>📅 Начат: {{ chat.started_at.strftime('%d.%m.%Y %H:%M') }}</div>
+  <div>📅 Закрыт: {{ chat.closed_at.strftime('%d.%m.%Y %H:%M') if chat.closed_at else '—' }}</div>
+  <div>{% if chat.is_empty %}<span class="badge badge-gray">пустой</span>{% else %}<span class="badge badge-green">{{ messages|length }} сообщ.</span>{% endif %}</div>
+</div>
+
+<div class="chat-wrap">
+  {% for m in messages %}
+  {% set side = 'left' if m.sender_id == chat.user1_id else 'right' %}
+  <div class="msg {{ side }}">
+    <div class="msg-meta">
+      {% if side == 'left' %}{{ user1.nickname if user1 else 'User1' }}{% else %}{{ user2.nickname if user2 else 'User2' }}{% endif %}
+    </div>
+
+    {% if m.type == 'text' %}
+      {{ m.content }}
+
+    {% elif m.type == 'photo' %}
+      <div class="media-player">
+        📷 Фото
+        {% if m.file_id %}
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">file_id: <code>{{ m.file_id[:40] }}...</code></div>
+        {% endif %}
+      </div>
+
+    {% elif m.type == 'video' %}
+      <div class="media-player">
+        🎬 Видео
+        {% if m.file_id %}<div style="font-size:11px;color:var(--muted)">file_id: <code>{{ m.file_id[:40] }}...</code></div>{% endif %}
+      </div>
+
+    {% elif m.type == 'voice' %}
+      <div class="media-player">
+        🎤 Голосовое сообщение
+        {% if m.file_id %}<div style="font-size:11px;color:var(--muted)">file_id: <code>{{ m.file_id[:40] }}...</code></div>{% endif %}
+      </div>
+
+    {% elif m.type == 'document' %}
+      <div class="file-badge">📎 Файл {% if m.content %}— {{ m.content[:40] }}{% endif %}</div>
+
+    {% endif %}
+
+    <div class="msg-time">{{ m.created_at.strftime('%H:%M:%S') }}</div>
+  </div>
+  {% else %}
+  <div style="text-align:center;color:var(--muted);padding:40px">Сообщений нет</div>
+  {% endfor %}
+</div>
+{% endblock %}

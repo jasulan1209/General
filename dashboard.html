@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Дашборд{% endblock %}
+{% block page_title %}Дашборд{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_users }}</div>
+    <div class="stat-label">👤 Всего пользователей</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-value">{{ stats.online_users }}</div>
+    <div class="stat-label">🟢 Онлайн сейчас</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_chats }}</div>
+    <div class="stat-label">💬 Всего чатов</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-value">{{ stats.active_chats }}</div>
+    <div class="stat-label">💬 Активных чатов</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-value">{{ stats.total_msgs }}</div>
+    <div class="stat-label">📨 Сообщений</div>
+  </div>
+  <div class="stat-card red">
+    <div class="stat-value">{{ stats.spam_reports }}</div>
+    <div class="stat-label">⚠️ Спам-репортов</div>
+  </div>
+  <div class="stat-card yellow">
+    <div class="stat-value">{{ stats.open_tickets }}</div>
+    <div class="stat-label">🎫 Открытых тикетов</div>
+  </div>
+  <div class="stat-card purple">
+    <div class="stat-value">{{ stats.premium_users }}</div>
+    <div class="stat-label">💎 Премиум юзеров</div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">🔗 Быстрые действия</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <a href="/admin/users" class="btn btn-ghost">👤 Все пользователи</a>
+      <a href="/admin/spam" class="btn btn-ghost">⚠️ Спам-репорты ({{ stats.spam_reports }})</a>
+      <a href="/admin/tickets?status=open" class="btn btn-ghost">🎫 Открытые тикеты ({{ stats.open_tickets }})</a>
+      <form method="post" action="/admin/chats/delete-empty" onsubmit="return confirm('Удалить все пустые чаты?')">
+        <button type="submit" class="btn btn-danger" style="width:100%">🗑️ Удалить пустые чаты</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">ℹ️ Информация</span>
+    </div>
+    <div style="font-size:13px;color:var(--muted);line-height:2">
+      <div>🕐 Время сервера: <b style="color:var(--text)" id="srv-time"></b></div>
+      <div>🛡️ Твоя роль: <span class="badge badge-purple">{{ auth.role }}</span></div>
+    </div>
+  </div>
+</div>
+<script>
+  function tick(){document.getElementById('srv-time').textContent=new Date().toLocaleTimeString('ru')}
+  tick(); setInterval(tick,1000);
+</script>
+{% endblock %}

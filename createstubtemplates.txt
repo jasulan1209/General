@@ -1,0 +1,16 @@
+for f in tickets ticket_detail spam staff billing; do
+cat > /home/claude/IncognitoTgBot/admin/templates/${f}.html << TEOF
+{% extends "base.html" %}
+{% block title %}${f}{% endblock %}
+{% block page_title %}${f}{% endblock %}
+{% block content %}<div class="card"><p style="color:var(--muted)">Шаблон ${f}</p></div>{% endblock %}
+TEOF
+done
+echo "OK"
+Output
+
+OK
+
+Tickets list template
+tickets.html
+Done

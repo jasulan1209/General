@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Вход — IncognitoBot Admin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0f1117;color:#e2e8f0;font-family:'Segoe UI',system-ui,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh}
+.login-box{background:#1a1d27;border:1px solid #2e3250;border-radius:12px;padding:40px;width:360px}
+h2{font-size:22px;margin-bottom:6px}
+.sub{color:#64748b;font-size:13px;margin-bottom:28px}
+label{display:block;font-size:13px;color:#64748b;margin-bottom:5px}
+input{width:100%;background:#22263a;border:1px solid #2e3250;color:#e2e8f0;padding:10px 14px;border-radius:8px;font-size:14px;outline:none;margin-bottom:16px}
+input:focus{border-color:#5c6ef8}
+.btn{width:100%;background:#5c6ef8;color:#fff;border:none;padding:11px;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer}
+.btn:hover{background:#4a5cf0}
+.error{background:#7f1d1d;color:#fca5a5;padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:16px}
+.logo{text-align:center;font-size:32px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="login-box">
+  <div class="logo">🕵️</div>
+  <h2>IncognitoBot Admin</h2>
+  <p class="sub">Вход в панель управления</p>
+  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  <form method="post" action="/admin/login">
+    <label>Telegram ID</label>
+    <input type="number" name="telegram_id" placeholder="123456789" required>
+    <label>Пароль</label>
+    <input type="password" name="password" placeholder="••••••••" required>
+    <button type="submit" class="btn">Войти</button>
+  </form>
+</div>
+</body>
+</html>
